@@ -1,0 +1,32 @@
+{
+  "title": "Untitled Project",
+  "description": "",
+  "head": "<meta charset=\"UTF-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
+  "htmlAttrs": "lang=\"en\" class=\"\"",
+  "tags": [],
+  "activeEditor": "markup",
+  "markup": {
+    "language": "html",
+    "content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Firefox TTS Highlighter</title>\n\n\n</head>\n<body>\n\n<h2>Firefox TTS Highlighter</h2>\n\n<textarea id=\"text\">\nFirefox can use speech synthesis boundary events for synchronized highlighting.\nThis text will highlight word by word as it is spoken.\n</textarea>\n\n<br>\n\n<button id=\"speakBtn\">Speak</button>\n<button id=\"stopBtn\">Stop</button>\n\n<div id=\"reader\"></div>\n\n\n</body>\n</html>"
+  },
+  "style": {
+    "language": "css",
+    "content": "body {\n      font-family: sans-serif;\n          max-width: 900px;\n              margin: 20px auto;\n                  padding: 15px;\n                      line-height: 1.7;\n                      }\n\n                      textarea {\n                          width: 100%;\n                              height: 180px;\n                                  font-size: 16px;\n                                      margin-bottom: 10px;\n                                      }\n\n                                      button {\n                                          padding: 10px 16px;\n                                              margin: 5px;\n                                                  cursor: pointer;\n                                                  }\n\n                                                  #reader {\n                                                      margin-top: 20px;\n                                                          border: 1px solid #ccc;\n                                                              padding: 15px;\n                                                                  min-height: 120px;\n                                                                      font-size: 20px;\n                                                                          line-height: 1.8;\n                                                                          }\n\n                                                                          .word {\n                                                                              transition: background-color .1s;\n                                                                              }\n\n                                                                              .current {\n                                                                                  background: yellow;\n                                                                                      color: black;\n                                                                                          border-radius: 3px;\n                                                                                          }\n\n                                                                                          .done {\n                                                                                              color: #888;\n                                                                                              }\n"
+  },
+  "script": {
+    "language": "javascript",
+    "content": "const textInput = document.getElementById(\"text\");\nconst reader = document.getElementById(\"reader\");\n\nlet utterance;\nlet spans = [];\n\nfunction renderWords(text) {\n    reader.innerHTML = \"\";\n\n    const matches = [...text.matchAll(/\\S+/g)];\n\n    spans = matches.map(match => {\n        const span = document.createElement(\"span\");\n        span.className = \"word\";\n        span.textContent = match[0] + \" \";\n        span.dataset.start = match.index;\n        span.dataset.end = match.index + match[0].length;\n        reader.appendChild(span);\n        return span;\n    });\n}\n\nfunction highlightPosition(charIndex) {\n    spans.forEach(span => {\n        const start = Number(span.dataset.start);\n        const end = Number(span.dataset.end);\n\n        span.classList.remove(\"current\");\n\n        if (charIndex >= end) {\n            span.classList.add(\"done\");\n        } else {\n            span.classList.remove(\"done\");\n        }\n\n        if (charIndex >= start && charIndex < end) {\n            span.classList.add(\"current\");\n            span.scrollIntoView({\n                block: \"center\",\n                behavior: \"smooth\"\n            });\n        }\n    });\n}\n\ndocument.getElementById(\"speakBtn\").addEventListener(\"click\", () => {\n\n    speechSynthesis.cancel();\n\n    const text = textInput.value.trim();\n    if (!text) return;\n\n    renderWords(text);\n\n    utterance = new SpeechSynthesisUtterance(text);\n\n    utterance.onboundary = (event) => {\n        if (typeof event.charIndex === \"number\") {\n            highlightPosition(event.charIndex);\n        }\n    };\n\n    utterance.onend = () => {\n        spans.forEach(span => {\n            span.classList.remove(\"current\");\n            span.classList.add(\"done\");\n        });\n    };\n\n    speechSynthesis.speak(utterance);\n});\n\ndocument.getElementById(\"stopBtn\").addEventListener(\"click\", () => {\n    speechSynthesis.cancel();\n\n    spans.forEach(span => {\n        span.classList.remove(\"current\");\n    });\n});\n\nrenderWords(textInput.value);"
+  },
+  "stylesheets": [],
+  "scripts": [],
+  "cssPreset": "",
+  "processors": [],
+  "customSettings": {},
+  "imports": {},
+  "types": {},
+  "tests": {
+    "language": "typescript",
+    "content": ""
+  },
+  "version": "49"
+}
