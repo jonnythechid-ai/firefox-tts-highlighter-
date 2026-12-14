@@ -1,0 +1,2 @@
+# Untitled Project
+A [project](https://livecodes.io/?x=https://github.com/jonnythechid-ai/firefox-tts-highlighter-/tree/gh-pages/src) created by [jonnythechid-ai](https://github.com/jonnythechid-ai) on [LiveCodes](https://livecodes.io).
